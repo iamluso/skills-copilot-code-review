@@ -253,7 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
     expiration.min = start.value;
   });
   manageButton.addEventListener("click", () => {
-    if (!signedIn) return;
+    if (!signedIn || busy) return;
     feedback.classList.add("hidden");
     resetEditor();
     dialog.showModal();
