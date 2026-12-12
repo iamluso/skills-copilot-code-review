@@ -100,33 +100,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Check if user is already logged in (from localStorage)
   function checkAuthentication() {
-    const savedUser = localStorage.getItem("currentUser");
-    if (savedUser) {
-      try {
-        currentUser = JSON.parse(savedUser);
-        updateAuthUI();
-        // Verify the stored user with the server
-        validateUserSession(currentUser.username);
-      } catch (error) {
-        console.error("Error parsing saved user", error);
-        logout(); // Clear invalid data
-      }
-    }
-
-    // Set authentication class on body
     updateAuthBodyClass();
+    validateUserSession();
   }
 
   // Validate user session with the server
-  async function validateUserSession(username) {
+  async function validateUserSession() {
     try {
       const response = await fetch(
-        `/auth/check-session?username=${encodeURIComponent(username)}`
+        "/auth/check-session"
       );
 
       if (!response.ok) {
-        // Session invalid, log out
-        logout();
+        currentUser = null;
+        localStorage.removeItem("currentUser");
+        updateAuthUI();
+        if (response.status !== 401) {
+          showMessage("Unable to verify your session. Please try again.", "error");
+        }
         return;
       }
 
@@ -137,6 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
       updateAuthUI();
     } catch (error) {
       console.error("Error validating session:", error);
+      showMessage("Unable to verify your session. Please try again.", "error");
     }
   }
 
@@ -153,6 +145,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     updateAuthBodyClass();
+    document.dispatchEvent(new CustomEvent("authentication-changed", {
+      detail: { signedIn: Boolean(currentUser) },
+    }));
     // Refresh the activities to update the UI
     fetchActivities();
   }
@@ -203,12 +198,29 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Logout function
-  function logout() {
+  async function logout() {
+    try {
+      const response = await fetch("/auth/logout", { method: "POST" });
+      if (!response.ok) {
+        throw new Error("Sign out failed");
+      }
+    } catch (error) {
+      console.error("Error signing out:", error);
+      showMessage("Unable to sign out. Please try again.", "error");
+      return;
+    }
     currentUser = null;
     localStorage.removeItem("currentUser");
     updateAuthUI();
     showMessage("You have been logged out.", "info");
   }
+
+  document.addEventListener("session-expired", () => {
+    currentUser = null;
+    localStorage.removeItem("currentUser");
+    updateAuthUI();
+    showMessage("Your session expired. Please sign in again.", "error");
+  });
 
   // Show message in login modal
   function showLoginMessage(text, type) {

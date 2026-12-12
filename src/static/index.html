@@ -12,13 +12,13 @@
     />
   </head>
   <body>
-    <div class="announcement-banner">
-      📢 Activity registration is open until the end of the month. Don't lose your spot!
-    </div>
     <header>
       <h1>Mergington High School</h1>
       <h2>Extracurricular Activities</h2>
       <div id="user-controls">
+        <button id="manage-announcements" class="icon-button hidden" aria-haspopup="dialog">
+          Manage announcements
+        </button>
         <div id="user-status">
           <button id="login-button" class="icon-button">
             <span class="user-icon">👤</span>
@@ -33,6 +33,13 @@
     </header>
 
     <main>
+      <section id="announcement-banner" class="announcement-banner hidden" aria-labelledby="announcement-banner-title">
+        <div class="announcement-banner-heading">
+          <span class="announcement-eyebrow">School bulletin</span>
+          <h3 id="announcement-banner-title">What&rsquo;s happening</h3>
+        </div>
+        <div id="active-announcements" aria-live="polite"></div>
+      </section>
       <section id="activities-container">
         <div class="main-content-layout">
           <!-- Left Sidebar for Filters -->
@@ -137,6 +144,51 @@
       </div>
     </div>
 
+    <dialog id="announcements-dialog" aria-labelledby="announcements-title" aria-describedby="announcements-description">
+      <div class="announcement-dialog-header">
+        <div>
+          <span class="announcement-eyebrow">School bulletin</span>
+          <h3 id="announcements-title">Manage announcements</h3>
+          <p id="announcements-description">Keep your school community in the loop.</p>
+        </div>
+        <button id="close-announcements" class="announcement-secondary" aria-label="Close announcements">&times;</button>
+      </div>
+      <div id="announcement-feedback" class="hidden message" role="status" aria-live="polite"></div>
+      <div class="announcement-workspace">
+        <div class="announcement-library">
+          <div class="announcement-library-heading">
+            <h4>All announcements <span id="announcement-count"></span></h4>
+            <button id="new-announcement" type="button">+ Add new</button>
+          </div>
+          <div id="announcement-list" aria-live="polite"></div>
+        </div>
+        <form id="announcement-form">
+          <h4 id="announcement-editor-title">New announcement</h4>
+          <p class="announcement-help">Messages appear automatically during their scheduled dates.</p>
+          <label for="announcement-title">Title</label>
+          <input id="announcement-title" required maxlength="120" placeholder="Give your update a clear title" />
+          <label for="announcement-message">Message</label>
+          <textarea id="announcement-message" required maxlength="2000" rows="5" placeholder="What should students and teachers know?"></textarea>
+          <div class="announcement-dates">
+            <div>
+              <label for="announcement-start">Start date <span>(optional)</span></label>
+              <input id="announcement-start" type="date" />
+            </div>
+            <div>
+              <label for="announcement-expiration">Expiration date <span>(required)</span></label>
+              <input id="announcement-expiration" type="date" required />
+            </div>
+          </div>
+          <p class="announcement-help">No start date? Publish immediately. Messages stay visible through the expiration date (UTC).</p>
+          <div class="announcement-form-actions">
+            <button id="cancel-announcement-edit" class="announcement-secondary" type="button">Cancel edit</button>
+            <button id="save-announcement" type="submit">Publish announcement</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
     <script src="app.js"></script>
+    <script src="announcements.js"></script>
   </body>
 </html>
