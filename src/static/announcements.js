@@ -190,13 +190,14 @@ document.addEventListener("DOMContentLoaded", () => {
       renderList();
     } catch (error) {
       if (version !== loadVersion || !signedIn) return;
+      setBusy(false);
       list.replaceChildren(element("p", "announcement-empty", "Unable to load announcements."));
       const retry = element("button", "announcement-secondary", "Try again");
       retry.addEventListener("click", loadAnnouncements);
       list.append(retry);
       notify(error.message);
     } finally {
-      if (version === loadVersion) setBusy(false);
+      if (version === loadVersion && busy) setBusy(false);
     }
   }
 
