@@ -6,19 +6,21 @@ A super simple FastAPI application that allows students to view and sign up for 
 
 - View all available extracurricular activities
 - Sign up for activities
+- View current school announcements
+- Signed-in teachers can add, edit, and delete announcements from the header dialog
 
 ## Getting Started
 
 1. Install the dependencies:
 
    ```
-   pip install fastapi uvicorn
+   pip install -r requirements.txt
    ```
 
 2. Run the application:
 
    ```
-   python app.py
+   uvicorn src.app:app --reload
    ```
 
 3. Open your browser and go to:
@@ -31,6 +33,11 @@ A super simple FastAPI application that allows students to view and sign up for 
 | ------ | ----------------------------------------------------------------- | ------------------------------------------------------------------- |
 | GET    | `/activities`                                                     | Get all activities with their details and current participant count |
 | POST   | `/activities/{activity_name}/signup?email=student@mergington.edu` | Sign up for an activity                                             |
+| GET    | `/announcements` | Get currently active announcements (public) |
+| GET    | `/announcements/manage` | List all announcements, including scheduled and expired (sign-in required) |
+| POST   | `/announcements` | Create an announcement (sign-in required) |
+| PUT    | `/announcements/{id}` | Update an announcement (sign-in required) |
+| DELETE | `/announcements/{id}` | Delete an announcement (sign-in required) |
 
 ## Data Model
 
@@ -47,4 +54,18 @@ The application uses a simple data model with meaningful identifiers:
    - Name
    - Grade level
 
-All data is stored in memory, which means data will be reset when the server restarts.
+3. **Announcements** - Use a generated ID, title, message, optional `start_date`,
+   and required `expiration_date`. Dates use `YYYY-MM-DD` and are inclusive in UTC.
+   Omit the start date to publish immediately. Expired announcements remain
+   available in the management dialog but are not shown publicly.
+
+Data persists in MongoDB at `mongodb://localhost:27017/`, in the
+`mergington_high` database. Start MongoDB before running the application.
+Commands above run from the repository root. A sample announcement is inserted
+when the announcements collection is first created; deleting all messages does
+not recreate the sample on restart.
+
+Announcement management requires an eight-hour server-side session issued by
+`POST /auth/login`. The browser uses an HttpOnly, SameSite=Strict cookie (Secure
+over HTTPS). `GET /auth/check-session` validates that cookie, and
+`POST /auth/logout` revokes it. A username alone does not grant access.
